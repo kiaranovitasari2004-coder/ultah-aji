@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Card - Mas Kikii</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 14px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e4b66 0%, #0f2027 70%);
+      color: #0f2027;
+    }
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 440px;
+      background: #f7fbff;
+      border: 1px solid rgba(116, 185, 255, 0.55);
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    .stepper {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 6px;
+      border-radius: 999px;
+      background: #cfe6ff;
+      transition: background 0.2s ease, width 0.2s ease;
+    }
+
+    .dot.active {
+      width: 30px;
+      background: #0984e3;
+    }
+
+    .slide-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #3b6987;
+      margin-bottom: 6px;
+    }
+
+    .badge-emoji {
+      font-size: 54px;
+      line-height: 1;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+
+    .cake-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 6px;
+    }
+
+    .flame {
+      position: absolute;
+      top: -12px;
+      right: -18px;
+      font-size: 26px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .flame.off {
+      opacity: 0.35;
+      transform: scale(0.8) rotate(-15deg);
+    }
+
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 24px;
+      color: #0b5ed7;
+    }
+
+    .sub {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #355063;
+      line-height: 1.5;
+    }
+
+    .countdown {
+      background: #e6f2ff;
+      border: 1px solid #9ecbff;
+      border-radius: 16px;
+      padding: 14px 10px;
+      margin: 10px 0 16px;
+    }
+
+    .cd-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cd-cell {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 4px;
+      border: 1px solid #cfe6ff;
+    }
+
+    .cd-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0984e3;
+    }
+
+    .cd-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #5c7688;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .opt-btn {
+      padding: 11px 8px;
+      border-radius: 13px;
+      border: 1.5px solid #74b9ff;
+      background: #ffffff;
+      color: #0f2027;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #dceeff;
+      transform: translateY(-1px);
+    }
+
+    .opt-btn.wrong {
+      background: #ffe5e5;
+      border-color: #d63031;
+      color: #b71c1c;
+    }
+
+    .opt-btn.right {
+      background: #00b894;
+      border-color: #00b894;
+      color: #ffffff;
+    }
+
+    .feedback {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #d63031;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0984e3, #00a8cc);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(9, 132, 227, 0.3);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .chip-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #74b9ff;
+      background: #eaf5ff;
+      color: #0b5ed7;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .meta-card {
+      background: #ffffff;
+      border: 1px solid #d5e8ff;
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .meta-k {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #5c7688;
+    }
+
+    .meta-v {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f2027;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      background: #ffffff;
+      border: 1px solid #d5e8ff;
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tab-btn {
+      padding: 6px;
+      border-radius: 9px;
+      border: 1px solid #b6d8ff;
+      background: #f2f8ff;
+      color: #194a68;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #0984e3;
+      color: #ffffff;
+      border-color: #0984e3;
+    }
+
+    .tab-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #203a43;
+      min-height: 44px;
+    }
+
+    .wish-note {
+      background: #e6f2ff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #194a68;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .secret-card {
+      background: #ffffff;
+      border: 1px solid #cfe6ff;
+      border-radius: 15px;
+      padding: 12px;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .secret-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0b5ed7;
+      margin-bottom: 6px;
+    }
+
+    .secret-out {
+      min-height: 54px;
+      background: #f7fbff;
+      border: 1px dashed #9ecbff;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #0f2027;
+    }
+
+    .secret-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .secret-row input {
+      flex: 1 1 140px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #74b9ff;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .bonus-box {
+      background: #ffffff;
+      border: 1px solid #cfe6ff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .bonus-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0984e3;
+      background: #e6f2ff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .bonus-quote {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f2027;
+      line-height: 1.55;
+      min-height: 54px;
+    }
+
+    .checklist {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #2c5364;
+    }
+
+    .checklist li {
+      background: #f4f9ff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      border: 1px solid #dceeff;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #dceeff;
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid #9ecbff;
+      background: #ffffff;
+      color: #194a68;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .nav-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4f6d82;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <main class="card">
+    <div class="stepper" id="stepper">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+
+    <!-- Slide 1: Countdown -->
+    <section class="slide" data-slide="0">
+      <div class="slide-label">Slide 1 · Countdown</div>
+      <div class="badge-emoji">⏳</div>
+      <h1 id="cd-heading">Menuju 25 Des</h1>
+      <p class="sub">Hitung mundur ulang tahun Mas Kikii sebelum masuk ke tebak-tebakannya.</p>
+
+      <div class="countdown">
+        <div class="cd-row">
+          <div class="cd-cell"><div class="cd-num" id="cd-d">00</div><div class="cd-lbl">HARI</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">JAM</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">MENIT</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">DETIK</div></div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="to-quiz-btn">Lanjut ke Tebak Tanggal →</button>
+      <div class="actions">
+        <button type="button" class="chip-btn" id="tune-btn-1">🎶 Putar Musik</button>
+      </div>
+    </section>
+
+    <!-- Slide 2: Pilihan Tanggal -->
+    <section class="slide hidden" data-slide="1">
+      <div class="slide-label">Slide 2 · Kuis Tanggal</div>
+      <div class="badge-emoji">🕵️</div>
+      <h1>Tebak Dulu!</h1>
+      <p class="sub">Tebak sampai benar 1 dari 6 tanggal lahir Mas Kikii buat buka kartu.</p>
+
+      <div class="options" id="options-box"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+    </section>
+
+    <!-- Slide 3: Kartu & Kue -->
+    <section class="slide hidden" data-slide="2">
+      <div class="slide-label">Slide 3 · Kartu &amp; Kue</div>
+      <div class="cake-wrap" id="cake-toggle" title="Klik untuk tiup / nyalakan lilin">
+        <span id="cake-emoji">🎂</span>
+        <span class="flame" id="flame-emoji">🔥</span>
+      </div>
+
+      <h1>Selamat Ulang Tahun, Mas Kikii!</h1>
+      <p class="sub">Semoga panjang umur, sehat selalu, dan semua rencana baik Mas Kikii tahun ini lancar.</p>
+
+      <div class="actions">
+        <button type="button" class="chip-btn" id="blow-btn">🕯️ Tiup Lilin</button>
+        <button type="button" class="chip-btn" id="tune-btn-3">🎶 Putar Musik</button>
+      </div>
+
+      <div class="wish-note" id="wish-note">Make a wish dulu sebelum lilin padam ✨</div>
+      <button type="button" class="primary-btn" id="to-gallery-btn">Lanjut ke Info &amp; Doa →</button>
+    </section>
+
+    <!-- Slide 4: Info & Doa -->
+    <section class="slide hidden" data-slide="3">
+      <div class="slide-label">Slide 4 · Info &amp; Doa</div>
+      <div class="badge-emoji">🟦</div>
+      <h1>Doa Buat Mas Kikii</h1>
+
+      <div class="meta-grid">
+        <div class="meta-card">
+          <div class="meta-k">HARI LAHIR</div>
+          <div class="meta-v" id="meta-day">-</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-k">ULTAH BERIKUTNYA</div>
+          <div class="meta-v" id="meta-next">-</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" data-tab="0">🎯 Target</button>
+          <button type="button" class="tab-btn" data-tab="1">💪 Stamina</button>
+          <button type="button" class="tab-btn" data-tab="2">✨ Mood</button>
+        </div>
+        <div class="tab-body" id="tab-body">Semoga urusan kuliah, kerjaan, dan rencana besar Mas Kikii tahun ini jalan mulus.</div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Pesan Rahasia -->
+    <section class="slide hidden" data-slide="4">
+      <div class="slide-label">Slide 5 · Pesan Rahasia</div>
+      <div class="badge-emoji">💌</div>
+      <h1>Catatan Buat Mas Kikii</h1>
+
+      <div class="secret-card">
+        <div class="secret-title">Pesan Rahasia</div>
+        <div class="secret-out" id="secret-out">Klik Reveal untuk memunculkan pesan...</div>
+        <div class="secret-row">
+          <input type="text" id="secret-input" placeholder="Tulis pesan custom..." />
+          <button type="button" class="chip-btn" id="reveal-btn">Reveal</button>
+          <button type="button" class="chip-btn" id="copy-btn">Salin</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="chip-btn" id="tune-btn-5">🎶 Putar Musik</button>
+        <button type="button" class="chip-btn" id="confetti-btn">🎉 Konfeti Lagi</button>
+      </div>
+    </section>
+
+    <!-- Slide 6: Bonus Ucapan Acak & Penutup -->
+    <section class="slide hidden" data-slide="5">
+      <div class="slide-label">Slide 6 · Bonus</div>
+      <div class="badge-emoji">🎲</div>
+      <h1>Random Vibe</h1>
+
+      <div class="bonus-box">
+        <span class="bonus-tag" id="bonus-tag">Mode Santai</span>
+        <div class="bonus-quote" id="bonus-quote">
+          Klik "Acak Ucapan" buat dapet kalimat penutup yang beda-beda buat Mas Kikii.
+        </div>
+        <ul class="checklist">
+          <li>✅ Kurangi begadang yang nggak perlu</li>
+          <li>✅ Rayain progres kecil minggu ini</li>
+          <li>✅ Simpan energi buat hal yang beneran penting</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="chip-btn" id="roll-bonus-btn">🎲 Acak Ucapan</button>
+        <button type="button" class="chip-btn" id="tune-btn-6">🎶 Putar Musik</button>
+        <button type="button" class="chip-btn" id="restart-btn">↺ Ulang dari Awal</button>
+      </div>
+    </section>
+
+    <!-- Navigasi Slide -->
+    <div class="nav-bar">
+      <button type="button" class="nav-btn" id="prev-btn">← Prev</button>
+      <span class="nav-info" id="nav-info">1 / 6</span>
+      <button type="button" class="nav-btn" id="next-btn">Next →</button>
+    </div>
+  </main>
+
+  <script>
+    const CORRECT_DATE = "2003-12-25";
+    const DEFAULT_SECRET = "Catatan kecil buat Mas Kikii: tetap jadi versi terbaiknya, semoga tahun ini penuh kabar baik dan rezeki lancar.";
+
+    const CHOICES = [
+      { value: "2003-12-23", label: "23 Des 2003" },
+      { value: "2003-12-25", label: "25 Des 2003" },
+      { value: "2004-12-25", label: "25 Des 2004" },
+      { value: "2003-11-25", label: "25 Nov 2003" },
+      { value: "2002-12-25", label: "25 Des 2002" },
+      { value: "2003-12-27", label: "27 Des 2003" }
+    ];
+
+    const TABS = [
+      "Semoga urusan kuliah, kerjaan, dan rencana besar Mas Kikii tahun ini jalan mulus.",
+      "Semoga Mas Kikii selalu dikasih sehat, tidur cukup, dan nggak gampang tumbang.",
+      "Semoga hari-hari Mas Kikii makin banyak hal seru dan kabar baik yang datang tepat waktu."
+    ];
+
+    const BONUS_VIBES = [
+      { tag: "Mode Santai", text: "Nggak harus selalu ngebut tiap hari—pelan tapi konsisten juga tetap sampai, Mas Kikii." },
+      { tag: "Mode Apresiasi", text: "Banyak hal berat yang udah berhasil Mas Kikii lewatin diam-diam. Keren." },
+      { tag: "Mode Rezeki", text: "Semoga pintu rezeki, relasi baik, dan peluang baru makin kebuka lebar buat Mas Kikii." },
+      { tag: "Mode Penutup", text: "Sekali lagi, selamat ulang tahun Mas Kikii. Semoga tahun ini lebih ramah." }
+    ];
+
+    const MELODY = [
+      [261.63, 0.24], [261.63, 0.24], [293.66, 0.45], [261.63, 0.45], [349.23, 0.45], [329.63, 0.78],
+      [261.63, 0.24], [261.63, 0.24], [293.66, 0.45], [261.63, 0.45], [392.00, 0.45], [349.23, 0.78],
+      [261.63, 0.24], [261.63, 0.24], [523.25, 0.45], [440.00, 0.45], [349.23, 0.45], [329.63, 0.45], [293.66, 0.78],
+      [466.16, 0.24], [466.16, 0.24], [440.00, 0.45], [349.23, 0.45], [392.00, 0.45], [349.23, 0.95]
+    ];
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dots = Array.from(document.querySelectorAll(".dot"));
+    let currentSlide = 0;
+    let quizPassed = false;
+    let candleOff = false;
+    let typeTimer = null;
+    let bonusIdx = 0;
+    let musicTimer = null;
+    let musicPlaying = false;
+    let audioCtx = null;
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function updateMusicLabels() {
+      const text = musicPlaying ? "⏸️ Matikan Musik" : "🎶 Putar Musik";
+      ["tune-btn-1", "tune-btn-3", "tune-btn-5", "tune-btn-6"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+    }
+
+    function playNote(freq, dur) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function startMusicLoop() {
+      if (musicPlaying) return;
+      musicPlaying = true;
+      updateMusicLabels();
+
+      let step = 0;
+      const runStep = () => {
+        if (!musicPlaying) return;
+        const [freq, dur] = MELODY[step % MELODY.length];
+        playNote(freq, dur);
+        step++;
+        musicTimer = setTimeout(runStep, (dur + 0.06) * 1000);
+      };
+      runStep();
+    }
+
+    function stopMusicLoop() {
+      musicPlaying = false;
+      if (musicTimer) {
+        clearTimeout(musicTimer);
+        musicTimer = null;
+      }
+      updateMusicLabels();
+    }
+
+    function toggleMusicLoop() {
+      if (musicPlaying) stopMusicLoop();
+      else startMusicLoop();
+    }
+
+    function goToSlide(index) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle("hidden", i !== currentSlide));
+      dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+
+      document.getElementById("nav-info").textContent = `${currentSlide + 1} / ${slides.length}`;
+      document.getElementById("prev-btn").disabled = currentSlide === 0;
+      document.getElementById("next-btn").disabled =
+        currentSlide === slides.length - 1 || (currentSlide === 1 && !quizPassed);
+
+      if (currentSlide === 2) burstConfetti(70);
+      if (currentSlide === 4 && document.getElementById("secret-out").textContent.startsWith("Klik Reveal")) {
+        typeSecret();
+      }
+      if (currentSlide === 5) burstConfetti(80);
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById("options-box");
+      const list = CHOICES.slice().sort(() => Math.random() - 0.5);
+      list.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("quiz-feedback");
+          if (item.value === CORRECT_DATE) {
+            quizPassed = true;
+            btn.classList.add("right");
+            fb.style.color = "#00b894";
+            fb.textContent = "Benar! Lanjut ke kartu...";
+            startMusicLoop();
+            setTimeout(() => goToSlide(2), 450);
+          } else {
+            btn.disabled = true;
+            btn.classList.add("wrong");
+            fb.style.color = "#d63031";
+            fb.textContent = "Bukan yang itu, coba lagi.";
+          }
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function updateCountdown() {
+      const [, m, d] = CORRECT_DATE.split("-").map(Number);
+      const now = new Date();
+      let target = new Date(now.getFullYear(), m - 1, d, 0, 0, 0);
+      if (now > target) target = new Date(now.getFullYear() + 1, m - 1, d, 0, 0, 0);
+
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff / 3600000) % 24);
+      const mins = Math.floor((diff / 60000) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-heading").textContent = `Menuju ${d} Des`;
+      document.getElementById("cd-d").textContent = pad(days);
+      document.getElementById("cd-h").textContent = pad(hours);
+      document.getElementById("cd-m").textContent = pad(mins);
+      document.getElementById("cd-s").textContent = pad(secs);
+      document.getElementById("meta-next").textContent = days === 0 ? "Hari ini!" : `${days} hari lagi`;
+    }
+
+    function setupMeta() {
+      const [y, m, d] = CORRECT_DATE.split("-").map(Number);
+      const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      document.getElementById("meta-day").textContent = dayNames[new Date(y, m - 1, d).getDay()];
+    }
+
+    function toggleCandle() {
+      candleOff = !candleOff;
+      document.getElementById("cake-emoji").textContent = candleOff ? "🥳" : "🎂";
+      const flame = document.getElementById("flame-emoji");
+      flame.textContent = candleOff ? "💨" : "🔥";
+      flame.classList.toggle("off", candleOff);
+      document.getElementById("blow-btn").textContent = candleOff ? "🕯️ Nyalakan Lagi" : "🕯️ Tiup Lilin";
+      document.getElementById("wish-note").textContent = candleOff
+        ? "Wush! Lilin padam — semoga semua wish Mas Kikii terkabul."
+        : "Lilin menyala lagi.";
+      if (candleOff) burstConfetti(120);
+    }
+
+    function typeSecret() {
+      const custom = document.getElementById("secret-input").value.trim();
+      const text = custom || DEFAULT_SECRET;
+      const out = document.getElementById("secret-out");
+      if (typeTimer) clearInterval(typeTimer);
+      out.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        out.textContent += text.charAt(i++);
+        if (i >= text.length) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, 22);
+    }
+
+    function rollBonus() {
+      bonusIdx = (bonusIdx + 1) % BONUS_VIBES.length;
+      const item = BONUS_VIBES[bonusIdx];
+      document.getElementById("bonus-tag").textContent = item.tag;
+      document.getElementById("bonus-quote").textContent = item.text;
+    }
+
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let parts = [];
+    let raf = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function burstConfetti(count) {
+      const palette = ["#74b9ff", "#0984e3", "#00cec9", "#55efc4", "#ffeaa7"];
+      for (let i = 0; i < count; i++) {
+        parts.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * canvas.height * 0.4,
+          w: 6 + Math.random() * 6,
+          h: 6 + Math.random() * 6,
+          c: palette[Math.floor(Math.random() * palette.length)],
+          v: 2 + Math.random() * 3.5,
+          a: Math.random() * Math.PI * 2,
+          da: (Math.random() - 0.5) * 0.15
+        });
+      }
+      if (!raf) loopConfetti();
+    }
+
+    function loopConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach((p) => {
+        p.y += p.v;
+        p.a += p.da;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      parts = parts.filter((p) => p.y < canvas.height + 30);
+      raf = parts.length ? requestAnimationFrame(loopConfetti) : null;
+    }
+
+    document.getElementById("prev-btn").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("next-btn").addEventListener("click", () => {
+      startMusicLoop();
+      goToSlide(currentSlide + 1);
+    });
+    document.getElementById("to-quiz-btn").addEventListener("click", () => {
+      startMusicLoop();
+      goToSlide(1);
+    });
+    document.getElementById("to-gallery-btn").addEventListener("click", () => goToSlide(3));
+    document.getElementById("cake-toggle").addEventListener("click", toggleCandle);
+    document.getElementById("blow-btn").addEventListener("click", toggleCandle);
+    ["tune-btn-1", "tune-btn-3", "tune-btn-5", "tune-btn-6"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", toggleMusicLoop);
+    });
+    document.getElementById("confetti-btn").addEventListener("click", () => burstConfetti(140));
+    document.getElementById("roll-bonus-btn").addEventListener("click", rollBonus);
+    document.getElementById("restart-btn").addEventListener("click", () => goToSlide(0));
+    document.getElementById("reveal-btn").addEventListener("click", typeSecret);
+    document.getElementById("copy-btn").addEventListener("click", () => {
+      const txt = document.getElementById("secret-out").textContent.trim();
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      const btn = document.getElementById("copy-btn");
+      btn.textContent = "Tersalin!";
+      setTimeout(() => { btn.textContent = "Salin"; }, 1200);
+    });
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-body").textContent = TABS[Number(btn.dataset.tab)] || "";
+      });
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    try { renderQuiz(); } catch (e) { console.error(e); }
+    try { setupMeta(); updateCountdown(); setInterval(updateCountdown, 1000); } catch (e) { console.error(e); }
+    goToSlide(0);
+  </script>
+</body>
+</html>
